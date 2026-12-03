@@ -14,6 +14,7 @@
     {"date": "2026-11-27", "tin": 0, "tout": 2, "struck": 1, "claims": 0, "mil": 2, "dip": 3},
     {"date": "2026-11-30", "tin": 2, "tout": 1, "struck": 0, "claims": 3, "mil": 3, "dip": 2},
     {"date": "2026-12-01", "tin": 5, "tout": 4, "struck": 2, "claims": 2, "mil": 2, "dip": 2},
-    {"date": "2026-12-02", "tin": 3, "tout": 6, "struck": 0, "claims": 2, "mil": 2, "dip": 3}
+    {"date": "2026-12-02", "tin": 3, "tout": 6, "struck": 0, "claims": 2, "mil": 2, "dip": 3},
+    {"date": "2026-12-03", "tin": 3, "tout": 7, "struck": 1, "claims": 0, "mil": 1, "dip": 3}
   ]
 }
