@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanker Market</title>
+<meta name="robots" content="noindex, nofollow">
+<!--
+  TANKER MARKET, INTRANET WIDGET (wide and short, sits next to the Persian Gulf Risk Index)
+  Self-contained: no external scripts, fonts or libraries.
+  Embed in the SharePoint page with the Embed web part, for example:
+    <iframe src="https://mattgrmetro.github.io/hz-7k3q9x/tanker-market-widget.html" width="100%" height="140" frameborder="0"></iframe>
+  DATA: reads market.json from the same folder (updated every Monday); falls back to the copy in the data block below.
+  Fields per day: date, vlcc, suezmax, aframax (earnings, $ thousand per day), ratio (Gulf premium), brent ($/bbl).
+  LINK: clicking anywhere opens FULL_DASHBOARD_URL in a new tab.
+-->
+<style>
+  :root { --bg:#ffffff; --fg:#1a1a19; --muted:#5d5c58; --line:#e1e0d9; --tile:#f6f5f1; --ok:#0c8a0c; --bad:#c0392b; --warnbg:#fdf1d8; --warnfg:#8a5a00; --accent:#2a78d6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1a1a19; --fg:#f0efec; --muted:#b5b4aa; --line:#383835; --tile:#242422; --ok:#3fbf3f; --bad:#ef6b5b; --warnbg:#3a2e14; --warnfg:#f0c36a; --accent:#3987e5; } }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  a.w { display:grid; grid-template-columns:minmax(150px,1fr) minmax(0,3fr); gap:12px; height:140px; padding:8px 10px; color:inherit; text-decoration:none; max-width:900px; margin:0 auto; }
+  .left { display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .title { font-weight:700; font-size:19px; line-height:1.25; white-space:nowrap; }
+  .note { font-size:11px; color:var(--muted); }
+  .chips { display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+  .chip { display:inline-flex; gap:6px; align-items:center; padding:1px 9px; border:1px solid var(--line); border-radius:999px; font-size:11px; white-space:nowrap; }
+  .chip.warn { background:var(--warnbg); color:var(--warnfg); border-color:transparent; font-weight:700; }
+  .open { font-size:12px; color:var(--accent); white-space:nowrap; }
+  .tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; min-width:0; }
+  .tile { background:var(--tile); border:1px solid var(--line); border-radius:8px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+  .lab { font-size:12px; color:var(--muted); }
+  .chg { font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .up { color:var(--ok); } .down { color:var(--bad); }
+  .val { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.1; white-space:nowrap; }
+  .val small { font-size:11px; font-weight:400; color:var(--muted); margin-left:2px; }
+  svg { display:block; width:100%; height:36px; }
+  a.w:hover .open { text-decoration:underline; }
+  @media (max-width:560px) { a.w { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr; gap:6px; } .left { flex-direction:row; align-items:center; gap:8px; flex-wrap:wrap; } .title { font-size:14px; } .chips { flex-direction:row; } .open, .note { display:none; } svg { display:none; } .val { font-size:18px; } .chip.brent { display:none; } .row { flex-direction:column; align-items:flex-start; gap:0; } .tile { padding:6px 8px; } }
+</style>
+</head>
+<body>
+<a class="w" id="w" target="_blank" rel="noopener" aria-label="Tanker market, open the full dashboard">
+  <div class="left">
+    <div><div class="title">Tanker market</div><div class="note" id="asof">...</div></div>
+    <div class="chips"><span class="chip warn" id="prem" title="How many times more a VLCC earns loading in the Gulf than in the US Gulf, both to China">Gulf premium ...</span><span class="chip brent" id="brent">Brent ...</span></div>
+    <span class="open">Open dashboard &rarr;</span>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</a>
+
+<!-- FALLBACK DATA, used only if market.json cannot be loaded -->
+<script type="application/json" id="mk-data">
+{
+ "updated": "2026-12-07T10:09:43Z",
+ "as_of": "2026-12-04",
+ "series": [
+  {
+   "date": "2026-10-23",
+   "vlcc": 761,
+   "suezmax": 638,
+   "aframax": 336,
+   "ratio": 2.92,
+   "brent": 115.1
+  },
+  {
+   "date": "2026-10-30",
+   "vlcc": 829,
+   "suezmax": 570,
+   "aframax": 303,
+   "ratio": 2.73,
+   "brent": 110.2
+  },
+  {
+   "date": "2026-11-02",
+   "vlcc": 831,
+   "suezmax": 536,
+   "aframax": 284,
+   "ratio": 2.68,
+   "brent": 106.6
+  },
+  {
+   "date": "2026-11-03",
+   "vlcc": 820,
+   "suezmax": 480,
+   "aframax": 246,
+   "ratio": 2.69,
+   "brent": 104.0
+  },
+  {
+   "date": "2026-11-04",
+   "vlcc": 799,
+   "suezmax": 421,
+   "aframax": 226,
+   "ratio": 2.78,
+   "brent": 95.1
+  },
+  {
+   "date": "2026-11-05",
+   "vlcc": 772,
+   "suezmax": 369,
+   "aframax": 191,
+   "ratio": 2.89,
+   "brent": 99.4
+  },
+  {
+   "date": "2026-11-06",
+   "vlcc": 731,
+   "suezmax": 340,
+   "aframax": 176,
+   "ratio": 3.1,
+   "brent": 97.1
+  },
+  {
+   "date": "2026-11-09",
+   "vlcc": 657,
+   "suezmax": 317,
+   "aframax": 166,
+   "ratio": 3.6,
+   "brent": 91.4
+  },
+  {
+   "date": "2026-11-10",
+   "vlcc": 619,
+   "suezmax": 267,
+   "aframax": 153,
+   "ratio": 3.72,
+   "brent": 92.0
+  },
+  {
+   "date": "2026-11-11",
+   "vlcc": 575,
+   "suezmax": 246,
+   "aframax": 145,
+   "ratio": 3.92,
+   "brent": 93.5
+  },
+  {
+   "date": "2026-11-12",
+   "vlcc": 531,
+   "suezmax": 228,
+   "aframax": 144,
+   "ratio": 4.35,
+   "brent": 96.4
+  },
+  {
+   "date": "2026-11-13",
+   "vlcc": 522,
+   "suezmax": 227,
+   "aframax": 143,
+   "ratio": 4.55,
+   "brent": 96.3
+  },
+  {
+   "date": "2026-11-16",
+   "vlcc": 525,
+   "suezmax": 226,
+   "aframax": 141,
+   "ratio": 4.57,
+   "brent": 91.5
+  },
+  {
+   "date": "2026-11-17",
+   "vlcc": 528,
+   "suezmax": 223,
+   "aframax": 143,
+   "ratio": 4.4,
+   "brent": 91.9
+  },
+  {
+   "date": "2026-11-18",
+   "vlcc": 525,
+   "suezmax": 221,
+   "aframax": 162,
+   "ratio": 4.41,
+   "brent": 92.2
+  },
+  {
+   "date": "2026-11-19",
+   "vlcc": 535,
+   "suezmax": 236,
+   "aframax": 192,
+   "ratio": 4.26,
+   "brent": 92.1
+  },
+  {
+   "date": "2026-11-20",
+   "vlcc": 543,
+   "suezmax": 251,
+   "aframax": 220,
+   "ratio": 4.21,
+   "brent": 92.1
+  },
+  {
+   "date": "2026-11-23",
+   "vlcc": 547,
+   "suezmax": 254,
+   "aframax": 220,
+   "ratio": 4.2,
+   "brent": 89.2
+  },
+  {
+   "date": "2026-11-24",
+   "vlcc": 553,
+   "suezmax": 264,
+   "aframax": 219,
+   "ratio": 4.06,
+   "brent": 89.8
+  },
+  {
+   "date": "2026-11-30",
+   "vlcc": 539,
+   "suezmax": 262,
+   "aframax": 212,
+   "ratio": 4.05,
+   "brent": 92.1
+  },
+  {
+   "date": "2026-12-01",
+   "vlcc": 535,
+   "suezmax": 262,
+   "aframax": 230,
+   "ratio": 4.06,
+   "brent": 95.6
+  },
+  {
+   "date": "2026-12-02",
+   "vlcc": 520,
+   "suezmax": 264,
+   "aframax": 237,
+   "ratio": 4.29,
+   "brent": 94.9
+  },
+  {
+   "date": "2026-12-03",
+   "vlcc": 511,
+   "suezmax": 267,
+   "aframax": 239,
+   "ratio": 4.51,
+   "brent": 92.1
+  },
+  {
+   "date": "2026-12-04",
+   "vlcc": 506,
+   "suezmax": 269,
+   "aframax": 240,
+   "ratio": 4.59,
+   "brent": 93.2
+  }
+ ]
+}
+</script>
+<script>
+var FULL_DASHBOARD_URL = "tanker-market-dashboard.html"; /* relative link, or a full address */
+var DATA_URL = "market.json";
+document.getElementById("w").href = FULL_DASHBOARD_URL;
+function fmtDate(s) { var m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], p = s.split("-"); return (+p[2]) + " " + m[+p[1] - 1]; }
+function ago(rows, days) { var t = new Date(Date.parse(rows[rows.length - 1].date) - days * 864e5).toISOString().slice(0, 10); for (var i = 0; i < rows.length; i++) if (rows[i].date >= t) return rows[i]; return rows[0]; }
+function spark(vals, up) {
+  var mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals), n = vals.length;
+  var pts = vals.map(function (v, i) { return (i / (n - 1) * 100).toFixed(1) + "," + (34 - (v - mn) / ((mx - mn) || 1) * 32).toFixed(1); }).join(" ");
+  return '<svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + (up ? "var(--ok)" : "var(--bad)") + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
+}
+function render(d) {
+  var rows = d.series.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }), last = rows[rows.length - 1], prev = ago(rows, 28), recent = rows.filter(function (r) { return r.date >= ago(rows, 42).date; });
+  document.getElementById("asof").textContent = "Earnings $/day, " + fmtDate(last.date);
+  document.getElementById("prem").textContent = "Gulf premium " + last.ratio.toFixed(1) + "x";
+  document.getElementById("brent").textContent = "Brent $" + last.brent.toFixed(2);
+  var host = document.getElementById("tiles"); host.innerHTML = "";
+  [["VLCC", "vlcc"], ["Suezmax", "suezmax"], ["Aframax", "aframax"]].forEach(function (s) {
+    var v = last[s[1]], c = (v / prev[s[1]] - 1) * 100, up = c >= 0, t = document.createElement("div");
+    t.className = "tile";
+    t.innerHTML = '<div class="row"><span class="lab">' + s[0] + '</span><span class="chg ' + (up ? "up" : "down") + '">' + (up ? "+" : "") + c.toFixed(0) + '% 4 wk</span></div>' +
+      '<div class="val">$' + v + 'K<small>/day</small></div>' + spark(recent.map(function (r) { return r[s[1]]; }), up);
+    host.appendChild(t);
+  });
+}
+var fallback = JSON.parse(document.getElementById("mk-data").textContent);
+render(fallback);
+fetch(DATA_URL + "?t=" + Date.now()).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(render).catch(function () {});
+</script>
+</body>
+</html>
