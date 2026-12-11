@@ -20,6 +20,7 @@
     {"date": "2026-12-07", "tin": 6, "tout": 1, "struck": 3, "claims": 0, "mil": 2, "dip": 2},
     {"date": "2026-12-08", "tin": 8, "tout": 4, "struck": 2, "claims": 2, "mil": 2, "dip": 3},
     {"date": "2026-12-09", "tin": 13, "tout": 3, "struck": 0, "claims": 2, "mil": 2, "dip": 2},
-    {"date": "2026-12-10", "tin": 14, "tout": 23, "struck": 0, "claims": 2, "mil": 2, "dip": 3}
+    {"date": "2026-12-10", "tin": 14, "tout": 23, "struck": 0, "claims": 2, "mil": 2, "dip": 3},
+    {"date": "2026-12-11", "tin": 4, "tout": 2, "struck": 0, "claims": 2, "mil": 2, "dip": 2}
   ]
 }
