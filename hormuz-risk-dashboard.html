@@ -110,6 +110,7 @@
 
 <script>
 var DATA_URL = "readings.json";
+var HISTORY_DAYS = 30; /* charts and figures cover editions up to this many days old */
 var CFG = {
   ceiling: 20,
   weights: {attacks: 30, flow: 25, mil: 20, dip: 15, claims: 10},
@@ -133,6 +134,14 @@ function pd(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]);
 function fmt(s) { var p = s.split("-"); return +p[2] + " " + MON[+p[1] - 1]; }
 var REPORT_BASE = "https://metrostargr.sharepoint.com/Shared%20Documents/Maritime%20Risk%20Reports/";
 function reportUrl(d) { return REPORT_BASE + d + ".pdf"; }
+/* Show only editions up to HISTORY_DAYS old (readings.json keeps the full history).
+   Deltas are computed on the full series first, so the oldest shown edition still compares with the one before it.
+   If no edition is that recent, the latest one is still shown. */
+function recent(rows) {
+  var n = new Date(), cut = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - HISTORY_DAYS * 864e5;
+  var keep = rows.filter(function (r) { return pd(r.date) >= cut; });
+  return keep.length ? keep : rows.slice(-1);
+}
 function fmtY(s) { return fmt(s) + " " + s.slice(0, 4); }
 function bandOf(v) { var b = 0; CFG.bands.forEach(function (x, i) { if (v >= x.from) b = i; }); return b; }
 function lvl(v) { return Math.min(4, Math.max(0, Number(v) || 0)); }
@@ -263,7 +272,7 @@ function render() {
   var lede = document.getElementById("lede");
   var txt = "On " + fmt(last.date) + " the index stands at " + last.hri.toFixed(1) + " out of 100 (" + CFG.bands[last.band].name + ")";
   if (last.delta !== null) txt += ", " + (last.delta > 0 ? "up " : last.delta < 0 ? "down " : "unchanged by ") + Math.abs(last.delta).toFixed(1) + " points from the edition of " + fmt(last.prev);
-  txt += ". The peak so far is " + peak.hri.toFixed(1) + " on " + fmt(peak.date) + " and the low is " + low.hri.toFixed(1) + " on " + fmt(low.date) + ", across " + rows.length + " editions logged.";
+  txt += ". Over the last " + HISTORY_DAYS + " days the peak is " + peak.hri.toFixed(1) + " on " + fmt(peak.date) + " and the low is " + low.hri.toFixed(1) + " on " + fmt(low.date) + ", across " + rows.length + " editions.";
   lede.textContent = txt;
 
   document.getElementById("hri").textContent = last.hri.toFixed(1);
@@ -298,13 +307,13 @@ function render() {
 
 function start() {
   var fallback = function () {
-    try { ROWS = compute(JSON.parse(document.getElementById("hri-data").textContent).readings || []); render(); }
+    try { ROWS = recent(compute(JSON.parse(document.getElementById("hri-data").textContent).readings || [])); render(); }
     catch (e) { document.getElementById("err").textContent = "Data could not be loaded."; }
   };
   if (!window.fetch) { fallback(); return; }
   fetch(DATA_URL + "?t=" + Date.now(), {cache: "no-store"})
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (j) { ROWS = compute(j.readings || []); render(); })
+    .then(function (j) { ROWS = recent(compute(j.readings || [])); render(); })
     .catch(fallback);
 }
 start();
